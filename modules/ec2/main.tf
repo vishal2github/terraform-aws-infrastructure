@@ -50,6 +50,11 @@ resource "aws_instance" "web" {
 
   vpc_security_group_ids = [aws_security_group.web.id]
 
+  # Root EBS volume encryption
+  root_block_device {
+    encrypted = true
+  }
+
   # IMDSv2 security
   metadata_options {
     http_endpoint               = "enabled"
