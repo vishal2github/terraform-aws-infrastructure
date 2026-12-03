@@ -52,11 +52,14 @@ Before deploying the infrastructure, ensure you have:
 
 ## AWS Authentication
 
-This example uses an AWS CLI profile named `terraform-sso`.
+This example uses an AWS CLI profile named **terraform-sso**.
 
-Authenticate using: `aws sso login --profile terraform sso`
+Authenticate using: `aws sso login --profile terraform-sso`  
+Verify authenticaion: `aws sts get-caller-identity --profile terraform-sso`  
 
-Ensure the profile is configured correctly and has the required AWS permissions.
+Note:
+- Use your AWS CLI profile name in place of 'terraform-sso'.
+- Ensure the profile is configured correctly and has the required AWS permissions.  
 
 ## Deployment
 
