@@ -1,8 +1,8 @@
 # Terraform AWS Infrastructure
 
-- Reusable and modular Terraform configurations for provisioning AWS infrastructure.
-- This repository provides a collection of production-ready modules.
-- Working examples to help you quickly deploy and understand real-world setups.
+Reusable and modular Terraform configurations for provisioning AWS infrastructure.  
+
+This repository demonstrates how to build AWS infrastructure using reusable Terraform modules and practical deployment examples.
 
 ## Repository structure
 <pre>
@@ -14,61 +14,134 @@ terraform-aws-infrastructure/
 
 ## Modules
 
-- The **modules/** directory holds reusable Terraform building blocks.
+The **modules/** directory contains reusable Terraform building blocks.  
 
-- Each module is designed to be:
-  - Independent and focused on a single AWS service
-  - Easily configurable using input variables
-  - Reusable across multiple projects
+Each module is designed to be:
+- Independent and focused on specific infrastructure responsibilities.
+- Configurable through input variables.
+- Reusable across different Terraform configurations.
 
 ## Available modules
 
-- **ec2** – Launches EC2 instances with configurable settings
-- **vpc** – Creates VPC, subnets, and networking components
+- **ec2** – Provisions an EC2 instance, security group, and web server configuration.
+- **vpc** – Provisions a VPC, public subnets, Internet Gateway, and public routing.
 
 ## Examples
-- The **examples/** directory demonstrates how to combine modules into real infrastructure setups.
-- These examples are fully runnable and intended to showcase best practices for module composition.
+
+The **examples/** directory contains complete Terraform configurations demonstrating how to combine reusable modules.  
+
+These examples are fully runnable and intended to showcase best practices for module composition.
 
 ## Available examples
-- **web-app** - Static webpage hosting. Use instance's public ip to access the webpage.
 
-## General usage
-1. Clone the repository: `git clone https://github.com/vishal2github/terraform-aws-infrastructure.git`
-2. Navigate to an example: `cd terraform-aws-infrastructure/examples/web-app`
-3. Initialize Terraform: `terraform init`
-4. Preview changes: `terraform plan`
-5. Apply configuration: `terraform apply`
+**web-app**
+- Creates an AWS VPC with multiple public subnets.
+- Deploys an EC2 instance into the first public subnet.
+- Configures internet connectivity.
+- Installs Apache HTTP Server using EC2 User Data.
+- Hosts a basic static webpage.
+
+## Prerequisites
+
+Before deploying the infrastructure, ensure you have:
+- Terraform CLI (version 1.0 or later).
+- AWS CLI installed and configured.
+- An AWS account with sufficient permissions.
+- An existing EC2 key pair in the selected AWS region.
+- An AWS CLI profile configured for authentication.
+
+## AWS Authentication
+
+This example uses an AWS CLI profile named `terraform-sso`.
+
+Authenticate using: `aws sso login --profile terraform sso`
+
+Ensure the profile is configured correctly and has the required AWS permissions.
+
+## Deployment
+
+**1. Clone the repository**  
+`git clone https://github.com/vishal2github/terraform-aws-infrastructure.git`
+
+**2. Navigate to the web application example**  
+`cd terraform-aws-infrastructure/examples/web-app`  
+
+Create your local terraform.tfvars file using the required configuration values. This file is excluded from Git.
+
+**3. Initialize Terraform**  
+`terraform init`
+
+**4. Format Terraform configurations**  
+`terraform fmt -recursive`  
+
+It can also be done from directory's root location.
+
+**5. Validate the configuration**  
+`terraform validate`
+
+**4. Preview infrastructure changes**  
+`terraform plan`  
+
+Review the execution plan before provisioning.
+
+**5. Apply configuration**  
+`terraform apply`
+
+**6. Access the webpage**  
+After successful deployment, retrieve the EC2 public IP from the Terraform outputs.  
+
+Access the webpage using: `http://<EC2_PUBLIC_IP>`
+
+## Security Considerations
+
+- Restrict SSH access to your actual public IP using a `/32` CIDR.
+- Avoid exposing SSH access to the entire internet.
+- Keep AWS credentials and sensitive configuration files out of version control.
+- Review Terraform execution plans before applying changes.
+- Use IMDSv2 for EC2 instance metadata access.
 
 ## Data flow
 <pre>
-terraform.tfvars  →  variables.tf (example)
+terraform.tfvars
         ↓
-  main.tf (example)
+variables.tf (example)
         ↓
-   module call
+main.tf (example)
+        ↓
+Module calls
         ↓
 variables.tf (module)
         ↓
-main.tf (module) → creates resources
+main.tf (module)
+        ↓
+AWS Infrastructure
         ↓
 outputs.tf (module)
         ↓
-(returned to example)
+Module outputs
 </pre>
 
-## Prerequisites
-- Terraform installed (>= 1.x recommended)
-- AWS CLI configured (Command: `aws configure`)
-- Ensure your AWS credentials have sufficient permissions to create resources.
-
 ## Design principles
-- **Modularity** – Each module does one thing well
-- **Reusability** – Designed for use across projects
-- **Clarity** – Simple and readable configurations
-- **Best Practices** – Follows Terraform and AWS guidelines
 
-## Notes
-- Avoid hardcoding values. Use variables wherever possible.
-- Review Terraform plans before applying changes.
-- Clean up resources using terraform destroy to avoid unexpected costs.
+- **Modularity –** Separate infrastructure responsibilities into reusable modules.
+- **Reusability –** Make modules configurable through input variables.
+- **Clarity –** Maintain readable and understandable Terraform configurations.
+- **Security –** Follow appropriate AWS security practices.
+- **Maintainability –** Keep infrastructure configurations organized and consistent.
+
+## Cleanup
+
+To remove the infrastructure created by this example:  
+`terraform plan -destroy`  
+
+Review the destruction plan carefully before executing:
+`terraform destroy`  
+
+**Note:** Destroying the infrastructure will remove the resources managed by this Terraform configuration.
+
+## Important Notes
+
+- Avoid hardcoding environment-specific values.
+- Keep `.terraform.lock.hcl` committed to version control.
+- Do not commit Terraform state files or sensitive variable files.
+- Always review Terraform plans before applying (or destroying) infrastructure changes.
