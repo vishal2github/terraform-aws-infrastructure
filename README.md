@@ -44,7 +44,7 @@ These examples are fully runnable and intended to showcase best practices for mo
 ## Prerequisites
 
 Before deploying the infrastructure, ensure you have:
-- Terraform CLI (version 1.0 or later).
+- Terraform CLI (version 1.2.0 or later).
 - AWS CLI installed and configured.
 - An AWS account with sufficient permissions.
 - An existing EC2 key pair in the selected AWS region.
@@ -69,7 +69,7 @@ Note:
 **2. Navigate to the web application example**  
 `cd terraform-aws-infrastructure/examples/web-app`  
 
-Create your local terraform.tfvars file using the required configuration values. This file is excluded from Git.
+The repository includes a **terraform.tfvars** file. Update its values before deployment, especially `ssh_allowed_cidr`, using your actual public IPv4 address with `/32`.
 
 **3. Initialize Terraform**  
 `terraform init`
@@ -77,23 +77,24 @@ Create your local terraform.tfvars file using the required configuration values.
 **4. Format Terraform configurations**  
 `terraform fmt -recursive`  
 
-It can also be done from directory's root location.
+This command can also be executed from the repository root.
 
 **5. Validate the configuration**  
 `terraform validate`
 
-**4. Preview infrastructure changes**  
+**6. Preview infrastructure changes**  
 `terraform plan`  
 
 Review the execution plan before provisioning.
 
-**5. Apply configuration**  
+**7. Apply configuration**  
 `terraform apply`
 
-**6. Access the webpage**  
+**8. Access the webpage**  
 After successful deployment, retrieve the EC2 public IP from the Terraform outputs.  
 
-Access the webpage using: `http://<EC2_PUBLIC_IP>`
+Access the webpage using:  
+`http://<EC2_PUBLIC_IP>`
 
 ## Security Considerations
 
@@ -137,7 +138,7 @@ Module outputs
 To remove the infrastructure created by this example:  
 `terraform plan -destroy`  
 
-Review the destruction plan carefully before executing:
+Review the destruction plan carefully before executing:  
 `terraform destroy`  
 
 **Note:** Destroying the infrastructure will remove the resources managed by this Terraform configuration.
