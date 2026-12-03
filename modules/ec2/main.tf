@@ -1,7 +1,8 @@
 # Security group
 resource "aws_security_group" "web" {
-  name   = "${var.project_name}-sg"
-  vpc_id = var.vpc_id
+  name        = "${var.project_name}-sg"
+  description = "Security group for ${var.project_name} web server"
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "HTTP"
@@ -34,6 +35,10 @@ resource "aws_security_group" "web" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+  tags = {
+    Name = "${var.project_name}-sg"
+  }
 }
 
 # EC2 instance
@@ -52,13 +57,19 @@ resource "aws_instance" "web" {
     http_put_response_hop_limit = 1
   }
 
+  # Apache installation and web server configuration
   user_data = <<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y httpd
-              systemctl start httpd
-              systemctl enable httpd
-              echo "Hello World!" > /var/www/html/index.html
+              set -euxo pipefail
+
+              dnf upgrade -y
+              dnf install -y httpd
+
+              install -d -m 0755 /var/www/html
+
+              printf '%s\n' 'Hello World!' > /var/www/html/index.html
+
+              systemctl enable --now httpd
               EOF
 
   tags = {
@@ -69,11 +80,25 @@ resource "aws_instance" "web" {
 # AMI data source
 data "aws_ami" "amazon_linux" {
   most_recent = true
+  owners      = ["amazon"]
 
   filter {
     name   = "name"
-    values = ["amzn2-ami-hvm-*"]
+    values = ["al2023-ami-2023.*-kernel-*-x86_64"]
   }
 
-  owners = ["amazon"]
+  filter {
+    name   = "architecture"
+    values = ["x86_64"]
+  }
+
+  filter {
+    name   = "root-device-type"
+    values = ["ebs"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
 }
