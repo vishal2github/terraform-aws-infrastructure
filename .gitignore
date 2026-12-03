@@ -2,7 +2,9 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfstate.backup
 crash.log
+crash.*.log
 
 # Variable files
 *.tfvars
@@ -16,6 +18,7 @@ override.tf.json
 
 # Plan files
 *.tfplan
+*.plan
 
 # CLI config files
 .terraformrc
@@ -32,9 +35,6 @@ terraform.rc
 .DS_Store
 .vscode/
 .idea/
-
-# Terraform plan
-*.plan
 
 # macOS extra noise
 .AppleDouble
